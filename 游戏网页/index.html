@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GameHub - ゲームプラットフォーム</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+    <!-- ============================
+    トップバー
+    ============================ -->
+    <header class="topbar">
+        <div class="logo">🎮 Game<span>Hub</span></div>
+        <div class="nav-links">
+            <a href="index.html" class="active">ストア</a>
+            <a href="library.html">ライブラリ</a>
+            <a href="profile.html">マイページ</a>
+        </div>
+        <div class="user-area">
+            <span style="color:#aaaaaa; font-size:14px;">ゲスト</span>
+            <div class="avatar">G</div>
+            <button class="login-btn">ログイン</button>
+        </div>
+    </header>
+
+    <!-- ============================
+    メイン
+    ============================ -->
+    <div class="main-wrapper">
+
+        <!-- サイドバー（クリックでlibrary.htmlへ） -->
+        <aside class="sidebar">
+            <div class="sidebar-title">📂 カテゴリー</div>
+            <a href="library.html?cat=all" class="cat-item active" data-cat="all">🔥 すべて <span class="badge">30</span></a>
+            <a href="library.html?cat=action" class="cat-item" data-cat="action">⚔️ アクション <span class="badge">16</span></a>
+            <a href="library.html?cat=rpg" class="cat-item" data-cat="rpg">🧙 RPG <span class="badge">7</span></a>
+            <a href="library.html?cat=shooter" class="cat-item" data-cat="shooter">🔫 シューティング <span class="badge">4</span></a>
+            <a href="library.html?cat=adventure" class="cat-item" data-cat="adventure">🎒 アドベンチャー <span class="badge">2</span></a>
+            <a href="library.html?cat=strategy" class="cat-item" data-cat="strategy">🧠 ストラテジー <span class="badge">1</span></a>
+        </aside>
+
+        <!-- コンテンツ -->
+        <main class="content">
+
+            <!-- ===== スライドバナー（保留） ===== -->
+            <div class="banner-wrapper" id="bannerWrapper">
+                <div class="banner-track" id="bannerTrack">
+                    <!-- JavaScriptで生成 -->
+                </div>
+                <button class="banner-btn prev" id="prevBtn">❮</button>
+                <button class="banner-btn next" id="nextBtn">❯</button>
+                <div class="banner-counter" id="bannerCounter">1 / 5</div>
+                <div class="banner-dots" id="bannerDots"></div>
+            </div>
+
+            <!-- ===== セクション見出し ===== -->
+            <div class="section-header">
+                <h3 id="category-title">🎲 おすすめゲーム (ランダム10)</h3>
+                <a class="view-all" href="library.html">すべて表示 →</a>
+            </div>
+
+            <!-- ランダム10個のゲームカード -->
+            <div class="game-grid" id="gameGrid">
+                <!-- JavaScriptで動的に生成 -->
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ===== フッター ===== -->
+    <footer class="footer">
+        <span>© 2026 GameHub · 授業課題 · 黒黄テーマ</span>
+        <span>
+            <a href="index.html">ストア</a> ·
+            <a href="library.html">ライブラリ</a> ·
+           <a href="profile.html">マイページ</a>
+        </span>
+    </footer>
+
+    <script>
+        // ================================
+        // スライドデータ (5枚) - 保留
+        // ================================
+        const slideData = [
+            { id: 1, badge: '🔥 今週の注目', title: 'GTA5', desc: 'ロスサントスを舞台にしたクライムアクションの金字塔', tags: ['オープンワールド', 'アクション'], year: '2013年発売', developer: 'Rockstar Games', icon: '⭐', iconTop: '🎯' },
+            { id: 2, badge: '🌟 話題のタイトル', title: 'エルデンリング', desc: 'オープンワールドソウルライクの最高峰', tags: ['RPG', 'オープンワールド'], year: '2022年発売', developer: 'FromSoftware', icon: '🗡️', iconTop: '👑' },
+            { id: 3, badge: '🎮 大人気シリーズ', title: 'モンスターハンターワールド', desc: '世界中のハンターを魅了した狩りゲーの傑作', tags: ['アクション', 'Co-op'], year: '2018年発売', developer: 'Capcom', icon: '⚔️', iconTop: '🐉' },
+            { id: 4, badge: '💎 隠れた名作', title: 'ホロウナイト', desc: '美しい2Dアートと難易度が魅力のメトロイドヴァニア', tags: ['インディー', 'アクション'], year: '2017年発売', developer: 'Team Cherry', icon: '🪲', iconTop: '🌑' },
+            { id: 5, badge: '🏆 GOTY受賞', title: 'バルダーズ・ゲート3', desc: '自由度とストーリーの深さでGOTYを受賞したCRPGの頂点', tags: ['RPG', 'ストーリー重視'], year: '2023年発売', developer: 'Larian Studios', icon: '🎲', iconTop: '🏆' }
+        ];
+
+        const slideCoverImages = {
+            1: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/271590/header.jpg',
+            2: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg',
+            3: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/582010/header.jpg',
+            4: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/367520/header.jpg',
+            5: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1086940/header.jpg'
+        };
+
+        const totalSlides = slideData.length;
+        let currentIndex = 0;
+        let isTransitioning = false;
+
+        const track = document.getElementById('bannerTrack');
+        const dotsContainer = document.getElementById('bannerDots');
+        const counter = document.getElementById('bannerCounter');
+
+        function buildSlides() {
+            track.innerHTML = '';
+            const tripleData = [...slideData, ...slideData, ...slideData];
+            tripleData.forEach((data, idx) => {
+                const slide = document.createElement('div');
+                slide.className = 'banner-slide';
+                slide.dataset.index = idx;
+                slide.dataset.realIndex = idx % totalSlides;
+                const bgImage = slideCoverImages[data.id] || '';
+                if (bgImage) {
+                    slide.style.backgroundImage = `url(${bgImage})`;
+                }
+                slide.innerHTML = `
+                            <div class="slide-icon-top">${data.iconTop}</div>
+                            <div class="slide-icon">${data.icon}</div>
+                            <div class="slide-content">
+                                <span class="badge">${data.badge}</span>
+                                <h2>${data.title}</h2>
+                                <p>${data.desc}</p>
+                                <div class="slide-tags">
+                                    ${data.tags.map(t => `<span>${t}</span>`).join('')}
+                                </div>
+                                <div class="slide-meta">
+                                    <span>${data.year}</span>
+                                    <span>${data.developer}</span>
+                                </div>
+                            </div>
+                        `;
+                slide.addEventListener('click', function(e) {
+                    if (this.classList.contains('center')) {
+                        const realId = (parseInt(this.dataset.realIndex) % totalSlides) + 1;
+                        const idMap = { 1: 1, 2: 17, 3: 11, 4: 3, 5: 13 };
+                        window.location.href = `detail.html?id=${idMap[realId] || realId}`;
+                    } else {
+                        const targetRealIndex = parseInt(this.dataset.realIndex) % totalSlides;
+                        goToSlide(targetRealIndex);
+                    }
+                });
+                track.appendChild(slide);
+            });
+        }
+
+        function buildDots() {
+            dotsContainer.innerHTML = '';
+            for (let i = 0; i < totalSlides; i++) {
+                const dot = document.createElement('span');
+                dot.dataset.index = i;
+                dotsContainer.appendChild(dot);
+            }
+        }
+
+        function goToSlide(index, animate = true) {
+            if (isTransitioning) return;
+            const normalizedIndex = ((index % totalSlides) + totalSlides) % totalSlides;
+            const centerBlockStart = totalSlides;
+            const targetIndex = centerBlockStart + normalizedIndex;
+            const slides = track.querySelectorAll('.banner-slide');
+            if (slides.length === 0) return;
+            const containerWidth = track.parentElement.offsetWidth;
+            const slideWidth = containerWidth * 0.70;
+            const margin = containerWidth * 0.02;
+            const slideGap = slideWidth + margin * 2;
+            const centerOffset = (containerWidth - slideWidth) / 2;
+            const translateX = -(targetIndex * slideGap) + centerOffset;
+            track.style.transition = animate ? 'transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)' : 'none';
+            track.style.transform = `translateX(${translateX}px)`;
+            slides.forEach((slide, idx) => {
+                slide.classList.remove('center');
+                let diff = idx - targetIndex;
+                const half = slides.length / 2;
+                if (diff > half) diff -= slides.length;
+                if (diff < -half) diff += slides.length;
+                if (diff === 0) slide.classList.add('center');
+            });
+            const dots = dotsContainer.querySelectorAll('span');
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === normalizedIndex);
+            });
+            counter.textContent = `${normalizedIndex + 1} / ${totalSlides}`;
+            currentIndex = normalizedIndex;
+        }
+
+        buildSlides();
+        buildDots();
+
+        function initCarousel() {
+            goToSlide(0, false);
+            requestAnimationFrame(() => goToSlide(0, false));
+        }
+
+        if (document.readyState === 'complete') {
+            initCarousel();
+        } else {
+            window.addEventListener('load', initCarousel);
+            document.addEventListener('DOMContentLoaded', () => setTimeout(initCarousel, 100));
+        }
+
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            if (isTransitioning) return;
+            goToSlide(currentIndex - 1);
+        });
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            if (isTransitioning) return;
+            goToSlide(currentIndex + 1);
+        });
+        dotsContainer.addEventListener('click', (e) => {
+            const dot = e.target.closest('span');
+            if (!dot) return;
+            const index = parseInt(dot.dataset.index);
+            if (!isNaN(index)) goToSlide(index);
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') goToSlide(currentIndex - 1);
+            if (e.key === 'ArrowRight') goToSlide(currentIndex + 1);
+        });
+
+        let autoPlay = setInterval(() => goToSlide(currentIndex + 1), 5000);
+        const wrapper = document.getElementById('bannerWrapper');
+        wrapper.addEventListener('mouseenter', () => clearInterval(autoPlay));
+        wrapper.addEventListener('mouseleave', () => {
+            autoPlay = setInterval(() => goToSlide(currentIndex + 1), 5000);
+        });
+
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => goToSlide(currentIndex, false), 200);
+        });
+
+        // ================================
+        // ゲームデータ (30個)
+        // ================================
+        const coverImages = {
+            1: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/271590/header.jpg',
+            2: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1085660/header.jpg',
+            3: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/367520/header.jpg',
+            4: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1938090/header.jpg',
+            5: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2050650/header.jpg',
+            6: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/287700/header.jpg',
+            7: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1238840/header.jpg',
+            8: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/730/header.jpg',
+            9: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1091500/header.jpg',
+            10: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2420110/header.jpg',
+            11: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/582010/header.jpg',
+            12: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/553850/header.jpg',
+            13: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1086940/header.jpg',
+            14: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/374320/header.jpg',
+            15: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/646570/header.jpg',
+            16: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/105600/header.jpg',
+            17: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg',
+            18: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/292030/header.jpg',
+            19: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1174180/header.jpg',
+            20: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1593500/header.jpg',
+            21: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1817070/header.jpg',
+            22: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1895090/header.jpg',
+            23: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2215430/header.jpg',
+            24: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1850570/header.jpg',
+            25: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2050650/header.jpg',
+            26: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1332010/header.jpg',
+            27: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1426210/header.jpg',
+            28: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/632470/header.jpg',
+            29: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/264710/header.jpg',
+            30: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1145350/header.jpg'
+        };
+
+        const games = [
+            { id: 1, title: "GTA5", category: "アクション", year: 2013, developer: "Rockstar Games", desc: "ロスサントスを舞台にしたクライムアクションの金字塔。", release: "2013-09-17", platform: { windows: true, mac: false, linux: false }, price: { windows: 4980, mac: null, linux: null }, lang: "日本語 / 英語 / 中国語", tags: ["オープンワールド", "アクション", "クライム"] },
+            { id: 2, title: "デスティニー2", category: "シューティング", year: 2017, developer: "Bungie", desc: "Bungieが贈るSFMMOFPSの金字塔。", release: "2017-09-06", platform: { windows: true, mac: false, linux: false }, price: { windows: 0, mac: null, linux: null }, lang: "日本語 / 英語", tags: ["FPS", "MMO", "SF"] },
+            { id: 3, title: "ホロウナイト", category: "アクション", year: 2017, developer: "Team Cherry", desc: "手描きの美しい2Dアートと緻密な世界観が魅力。", release: "2017-02-24", platform: { windows: true, mac: true, linux: true }, price: { windows: 1480, mac: 1480, linux: 1480 }, lang: "日本語 / 英語 / 中国語", tags: ["メトロイドヴァニア", "アクション", "インディー"] },
+            { id: 4, title: "CoD ブラックオプス6", category: "シューティング", year: 2024, developer: "Treyarch", desc: "人気FPSシリーズ最新作。", release: "2024-10-25", platform: { windows: true, mac: false, linux: false }, price: { windows: 8980, mac: null, linux: null }, lang: "日本語 / 英語", tags: ["FPS", "マルチプレイ", "ミリタリー"] },
+            { id: 5, title: "バイオハザード RE:9", category: "アクション", year: 2025, developer: "Capcom", desc: "カプコンが贈るサバイバルホラーシリーズ最新作。", release: "2025-05-15", platform: { windows: true, mac: false, linux: false }, price: { windows: 8980, mac: null, linux: null }, lang: "日本語 / 英語", tags: ["サバイバルホラー", "アクション", "ゾンビ"] },
+            { id: 6, title: "メタルギアソリッドV", category: "アクション", year: 2015, developer: "Kojima Productions", desc: "小島秀夫監督の集大成。オープンワールドステルスアクション。", release: "2015-09-01", platform: { windows: true, mac: false, linux: false }, price: { windows: 3980, mac: null, linux: null }, lang: "日本語 / 英語", tags: ["ステルス", "オープンワールド", "SF"] },
+            { id: 7, title: "エスケープフロムタルコフ", category: "シューティング", year: 2017, developer: "Battlestate Games", desc: "リアルすぎるFPSサバイバルシューター。", release: "2017-07-28", platform: { windows: true, mac: false, linux: false }, price: { windows: 4980, mac: null, linux: null }, lang: "英語 / ロシア語", tags: ["FPS", "サバイバル", "ミリタリー"] },
+            { id: 8, title: "カウンターストライク2", category: "シューティング", year: 2023, developer: "Valve", desc: "世界で最もプレイされているFPSの最新版。", release: "2023-09-27", platform: { windows: true, mac: false, linux: false }, price: { windows: 0, mac: null, linux: null }, lang: "日本語 / 英語 / 中国語", tags: ["FPS", "eスポーツ", "マルチプレイ"] },
+            { id: 9, title: "サイバーパンク2077", category: "RPG", year: 2020, developer: "CD Projekt Red", desc: "近未来のナイトシティを舞台にしたオープンワールドRPG。", release: "2020-12-10", platform: { windows: true, mac: false, linux: false }, price: { windows: 5980, mac: null, linux: null }, lang: "日本語 / 英語 / 中国語", tags: ["オープンワールド", "RPG", "SF"] },
+            { id: 10, title: "ホライゾン 禁断の西部", category: "RPG", year: 2022, developer: "Guerrilla Games", desc: "機械生物が闊歩する美しいポストアポカリプス世界。", release: "2022-02-18", platform: { windows: true, mac: false, linux: false }, price: { windows: 6980, mac: null, linux: null }, lang: "日本語 / 英語 / 中国語", tags: ["オープンワールド", "RPG", "SF"] },
+            { id: 11, title: "モンスターハンターワールド", category: "アクション", year: 2018, developer: "Capcom", desc: "広大なフィールドで巨大なモンスターを狩るアクションゲーム。", release: "2018-01-26", platform: { windows: true, mac: false, linux: false }, price: { windows: 4980, mac: null, linux: null }, lang: "日本語 / 英語 / 中国語", tags: ["アクション", "狩りゲー", "Co-op"] },
+            { id: 12, title: "ヘルダイバーズ2", category: "シューティング", year: 2024, developer: "Arrowhead Game Studios", desc: "三人称視点の協力型シューター。", release: "2024-02-08", platform: { windows: true, mac: false, linux: false }, price: { windows: 3980, mac: null, linux: null }, lang: "日本語 / 英語 / 中国語", tags: ["協力プレイ", "SF", "シューティング"] },
+            { id: 13, title: "バルダーズ・ゲート3", category: "RPG", year: 2023, developer: "Larian Studios", desc: "D&Dをベースにした究極のCRPG。", release: "2023-08-03", platform: { windows: true, mac: true, linux: false }, price: { windows: 5980, mac: 5980, linux: null }, lang: "日本語 / 英語 / 中国語", tags: ["RPG", "ストーリー重視", "ターン制"] },
+            { id: 14, title: "ダークソウル3", category: "RPG", year: 2016, developer: "FromSoftware", desc: "フロム・ソフトウェアが贈るアクションRPGの傑作。", release: "2016-03-24", platform: { windows: true, mac: false, linux: false }, price: { windows: 3980, mac: null, linux: null }, lang: "日本語 / 英語 / 中国語", tags: ["ソウルライク", "アクションRPG", "ダークファンタジー"] },
+            { id: 15, title: "スレイ・ザ・スパイア2", category: "ストラテジー", year: 2025, developer: "Mega Crit Games", desc: "デッキ構築ローグライクの金字塔の続編。", release: "2025-04-01", platform: { windows: true, mac: true, linux: true }, price: { windows: 2980, mac: 2980, linux: 2980 }, lang: "日本語 / 英語 / 中国語", tags: ["ローグライク", "カードゲーム", "戦略"] },
+            { id: 16, title: "テラリア", category: "アクション", year: 2011, developer: "Re-Logic", desc: "2Dサンドボックスアドベンチャーの金字塔。", release: "2011-05-16", platform: { windows: true, mac: true, linux: true }, price: { windows: 980, mac: 980, linux: 980 }, lang: "日本語 / 英語 / 中国語", tags: ["サンドボックス", "アドベンチャー", "クラフト"] },
+            { id: 17, title: "エルデンリング", category: "RPG", year: 2022, developer: "FromSoftware", desc: "オープンワールドアクションRPGの最高峰。", release: "2022-02-25", platform: { windows: true, mac: false, linux: false }, price: { windows: 5980, mac: null, linux: null }, lang: "日本語 / 英語 / 中国語", tags: ["オープンワールド", "ソウルライク", "アクションRPG"] },
+            { id: 18, title: "ウィッチャー3", category: "RPG", year: 2015, developer: "CD Projekt Red", desc: "オープンワールドRPGの歴史を変えた傑作。", release: "2015-05-19", platform: { windows: true, mac: false, linux: false }, price: { windows: 3980, mac: null, linux: null }, lang: "日本語 / 英語 / 中国語", tags: ["オープンワールド", "RPG", "ファンタジー"] },
+            { id: 19, title: "レッド・デッド・リデンプション2", category: "アクション", year: 2018, developer: "Rockstar Games", desc: "Rockstarが描く西部開拓時代の叙事詩。", release: "2018-10-26", platform: { windows: true, mac: false, linux: false }, price: { windows: 4980, mac: null, linux: null }, lang: "日本語 / 英語 / 中国語", tags: ["オープンワールド", "ウェスタン", "ストーリー重視"] },
+            { id: 20, title: "ゴッド・オブ・ウォー ラグナロク", category: "アクション", year: 2022, developer: "Santa Monica Studio", desc: "北欧神話を舞台にしたアクションアドベンチャーの最高峰。", release: "2022-11-09", platform: { windows: true, mac: false, linux: false }, price: { windows: 6980, mac: null, linux: null }, lang: "日本語 / 英語 / 中国語", tags: ["アクションアドベンチャー", "北欧神話", "ストーリー重視"] },
+            { id: 21, title: "スパイダーマン2", category: "アクション", year: 2023, developer: "Insomniac Games", desc: "2人のスパイダーマンを切り替えながらニューヨークを駆け回る。", release: "2023-10-20", platform: { windows: false, mac: false, linux: false }, price: { windows: null, mac: null, linux: null }, lang: "日本語 / 英語", tags: ["アクションアドベンチャー", "ヒーロー", "オープンワールド"] },
+            { id: 22, title: "ファイナルファンタジーXVI", category: "RPG", year: 2023, developer: "Square Enix", desc: "ダークファンタジー世界を舞台にしたJRPGの最新作。", release: "2023-06-22", platform: { windows: true, mac: false, linux: false }, price: { windows: 8980, mac: null, linux: null }, lang: "日本語 / 英語 / 中国語", tags: ["JRPG", "ファンタジー", "アクションRPG"] },
+            { id: 23, title: "ゴースト・オブ・ツシマ", category: "アクション", year: 2020, developer: "Sucker Punch", desc: "元寇時代の対馬を舞台にしたオープンワールドアクション。", release: "2020-07-17", platform: { windows: true, mac: false, linux: false }, price: { windows: 5980, mac: null, linux: null }, lang: "日本語 / 英語 / 中国語", tags: ["オープンワールド", "侍", "アクションアドベンチャー"] },
+            { id: 24, title: "デス・ストランディング", category: "アクション", year: 2019, developer: "Kojima Productions", desc: "『繋ぐ』ことをテーマにした異色のオープンワールドゲーム。", release: "2019-11-08", platform: { windows: true, mac: false, linux: false }, price: { windows: 3980, mac: null, linux: null }, lang: "日本語 / 英語", tags: ["オープンワールド", "SF", "独特なゲーム性"] },
+            { id: 25, title: "バイオハザード RE:4", category: "アクション", year: 2023, developer: "Capcom", desc: "サバイバルホラーの金字塔が現代に甦る。", release: "2023-03-24", platform: { windows: true, mac: false, linux: false }, price: { windows: 4980, mac: null, linux: null }, lang: "日本語 / 英語 / 中国語", tags: ["サバイバルホラー", "アクション", "リメイク"] },
+            { id: 26, title: "ストレイ", category: "アドベンチャー", year: 2022, developer: "BlueTwelve Studio", desc: "野良猫になってサイバーシティを探索するアドベンチャー。", release: "2022-07-19", platform: { windows: true, mac: false, linux: false }, price: { windows: 1980, mac: null, linux: null }, lang: "日本語 / 英語 / 中国語", tags: ["アドベンチャー", "インディー", "猫"] },
+            { id: 27, title: "It Takes Two", category: "アドベンチャー", year: 2021, developer: "Hazelight Studios", desc: "GOTYを受賞した2人専用の協力型アクションアドベンチャー。", release: "2021-03-26", platform: { windows: true, mac: false, linux: false }, price: { windows: 3980, mac: null, linux: null }, lang: "日本語 / 英語 / 中国語", tags: ["協力プレイ", "アドベンチャー", "パズル"] },
+            { id: 28, title: "ディスコ・エリジウム", category: "RPG", year: 2019, developer: "ZA/UM", desc: "探偵になって廃墟の街で事件を解決する異色のRPG。", release: "2019-10-15", platform: { windows: true, mac: true, linux: false }, price: { windows: 2980, mac: 2980, linux: null }, lang: "日本語 / 英語 / 中国語", tags: ["RPG", "ストーリー重視", "独特な世界観"] },
+            { id: 29, title: "サブノーティカ", category: "アドベンチャー", year: 2018, developer: "Unknown Worlds", desc: "異星の海洋惑星で生き残る水中サバイバルアドベンチャー。", release: "2018-01-23", platform: { windows: true, mac: true, linux: false }, price: { windows: 2980, mac: 2980, linux: null }, lang: "日本語 / 英語 / 中国語", tags: ["サバイバル", "海洋", "アドベンチャー"] },
+            { id: 30, title: "ハデス2", category: "アクション", year: 2024, developer: "Supergiant Games", desc: "ギリシャ神話を舞台にしたローグライクアクションの新境地。", release: "2024-05-06", platform: { windows: true, mac: false, linux: false }, price: { windows: 2980, mac: null, linux: null }, lang: "日本語 / 英語 / 中国語", tags: ["ローグライク", "アクション", "神話"] }
+        ];
+
+        // ================================
+        // ランダム10個を取得
+        // ================================
+        function getRandomGames(arr, count) {
+            const shuffled = [...arr];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled.slice(0, count);
+        }
+
+        // ================================
+        // カード描画
+        // ================================
+        const grid = document.getElementById('gameGrid');
+        const randomGames = getRandomGames(games, 10);
+
+        function renderGames(gameList, title = '🎲 おすすめゲーム (ランダム10)') {
+            document.getElementById('category-title').textContent = title;
+            grid.innerHTML = '';
+            gameList.forEach((g) => {
+                const card = document.createElement('a');
+                card.className = 'game-card';
+                card.href = `detail.html?id=${g.id}`;
+
+                const cover = document.createElement('div');
+                cover.className = 'cover';
+                const imgUrl = coverImages[g.id];
+                if (imgUrl) {
+                    cover.style.backgroundImage = `url(${imgUrl})`;
+                    cover.style.backgroundSize = 'cover';
+                    cover.style.backgroundPosition = 'center';
+                } else {
+                    cover.style.backgroundColor = '#1a1a1a';
+                }
+
+                const info = document.createElement('div');
+                info.className = 'info';
+
+                const titleEl = document.createElement('div');
+                titleEl.className = 'title';
+                titleEl.textContent = g.title;
+
+                const tagsDiv = document.createElement('div');
+                tagsDiv.className = 'tags';
+                tagsDiv.innerHTML = g.tags.map(t =>
+                    `<span class="tag">${t}</span>`
+                ).join('');
+
+                const meta = document.createElement('div');
+                meta.className = 'meta';
+                const prices = [g.price.windows, g.price.mac, g.price.linux].filter(p => p !== null);
+                const minPrice = prices.length > 0 ? Math.min(...prices) : '??';
+                meta.innerHTML = `<span class="price">¥${minPrice.toLocaleString()}</span>`;
+
+                info.appendChild(titleEl);
+                info.appendChild(tagsDiv);
+                info.appendChild(meta);
+                card.appendChild(cover);
+                card.appendChild(info);
+                grid.appendChild(card);
+            });
+        }
+
+        // ================================
+        // 初期表示：ランダム10個
+        // ================================
+        renderGames(randomGames, '🎲 おすすめゲーム (ランダム10)');
+    </script>
+
+</body>
+</html>

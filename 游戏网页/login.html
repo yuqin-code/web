@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ログイン - GameHub</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        .auth-wrapper {
+            max-width: 420px;
+            margin: 60px auto;
+            padding: 0 20px;
+        }
+        .auth-card {
+            background: rgba(20, 20, 20, 0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 40px 36px;
+            border: 1px solid rgba(245, 200, 66, 0.12);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);
+        }
+        .auth-card .auth-title {
+            font-size: 28px;
+            font-weight: 900;
+            color: #f5c842;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+        .auth-card .auth-subtitle {
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+        .auth-card .auth-subtitle a {
+            color: #f5c842;
+            text-decoration: none;
+        }
+        .auth-card .auth-subtitle a:hover {
+            text-decoration: underline;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-group label {
+            display: block;
+            color: #ccc;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 15px;
+            transition: 0.2s;
+            outline: none;
+        }
+        .form-group input:focus {
+            border-color: #f5c842;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .form-group input::placeholder {
+            color: #555;
+        }
+        .btn-auth {
+            width: 100%;
+            padding: 14px;
+            background: #f5c842;
+            color: #0a0a0a;
+            border: none;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 6px;
+        }
+        .btn-auth:hover {
+            background: #ffd95e;
+            transform: scale(1.01);
+        }
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 20px 0;
+            color: #555;
+            font-size: 13px;
+        }
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .back-to-home {
+            display: block;
+            text-align: center;
+            color: #666;
+            text-decoration: none;
+            font-size: 14px;
+            margin-top: 16px;
+        }
+        .back-to-home:hover {
+            color: #f5c842;
+        }
+        .login-error {
+            background: rgba(255, 107, 107, 0.1);
+            border: 1px solid rgba(255, 107, 107, 0.2);
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: #ff6b6b;
+            font-size: 14px;
+            text-align: center;
+            display: none;
+            margin-bottom: 16px;
+        }
+        .login-error.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- トップバー -->
+    <header class="topbar">
+        <div class="logo">🎮 Game<span>Hub</span></div>
+        <div class="nav-links">
+            <a href="index.html">ストア</a>
+            <a href="library.html">ライブラリ</a>
+            <a href="profile.html">マイページ</a>
+        </div>
+        <div class="user-area">
+            <span style="color:#aaaaaa; font-size:14px;">ゲスト</span>
+            <div class="avatar">G</div>
+            <a href="login.html" class="login-btn" style="text-decoration:none;">ログイン</a>
+        </div>
+    </header>
+
+    <!-- ===== メイン ===== -->
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <div class="auth-title">🔑 ログイン</div>
+            <div class="auth-subtitle">
+                アカウントにログインしてゲームを探索しよう<br />
+                <a href="register.html">アカウントをお持ちでない方</a>
+            </div>
+
+            <!-- エラーメッセージ -->
+            <div class="login-error" id="loginError">ログインに失敗しました。IDまたはパスワードを確認してください。</div>
+
+            <!-- ログインフォーム -->
+            <form id="loginForm" onsubmit="return handleLogin(event)">
+                <div class="form-group">
+                    <label>📧 メールアドレス / ニックネーム</label>
+                    <input type="text" id="loginId" placeholder="メールアドレスまたはニックネーム" required />
+                </div>
+
+                <div class="form-group">
+                    <label>🔒 パスワード</label>
+                    <input type="password" id="loginPassword" placeholder="パスワード" required />
+                </div>
+
+                <button type="submit" class="btn-auth">🚀 ログイン</button>
+            </form>
+
+            <a href="index.html" class="back-to-home">← ストアに戻る</a>
+        </div>
+    </div>
+
+    <!-- フッター -->
+    <footer class="footer">
+        <span>© 2026 GameHub · 授業課題 · 黒黄テーマ</span>
+        <span>
+            <a href="index.html">ストア</a> ·
+            <a href="library.html">ライブラリ</a> ·
+            <a href="profile.html">マイページ</a>
+        </span>
+    </footer>
+
+    <script>
+        // ================================
+        // ログイン処理
+        // ================================
+        function handleLogin(e) {
+            e.preventDefault();
+
+            const loginId = document.getElementById('loginId').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            const errorEl = document.getElementById('loginError');
+            errorEl.classList.remove('show');
+
+            if (!loginId || !password) {
+                errorEl.textContent = 'すべての項目を入力してください';
+                errorEl.classList.add('show');
+                return false;
+            }
+
+            // ユーザー検索
+            const users = JSON.parse(localStorage.getItem('gamehub_users') || '[]');
+            const user = users.find(u =>
+                (u.email === loginId || u.name === loginId) && u.password === password
+            );
+
+            if (!user) {
+                errorEl.textContent = 'メールアドレス/ニックネームまたはパスワードが間違っています';
+                errorEl.classList.add('show');
+                return false;
+            }
+
+            // ログイン成功 → セッション保存
+            localStorage.setItem('gamehub_current_user', JSON.stringify(user));
+            window.location.href = 'profile.html';
+            return false;
+        }
+
+        // Enterキーでログイン
+        document.getElementById('loginForm').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+            }
+        });
+    </script>
+
+</body>
+</html>

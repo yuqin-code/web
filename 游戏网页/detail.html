@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ゲーム詳細 - GameHub</title>
+    <link rel="stylesheet" href="detail-style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+</head>
+</head>
+<body>
+
+    <!-- ============================
+    トップバー
+    ============================ -->
+    <header class="topbar">
+        <div class="logo">🎮 Game<span>Hub</span></div>
+  <div class="nav-links">
+    <a href="index.html" class="active">ストア</a>
+    <a href="library.html">ライブラリ</a>
+    <a href="profile.html">マイページ</a>
+</div>
+        <div class="user-area">
+            <span style="color:#8ab0d0; font-size:14px;">ゲスト</span>
+            <div class="avatar">G</div>
+            <button class="login-btn">ログイン</button>
+        </div>
+    </header>
+
+    <!-- ============================
+    詳細コンテンツ
+    ============================ -->
+    <div class="detail-wrapper">
+
+        <a href="index.html" class="back-link-top">← ストアに戻る</a>
+
+        <div class="detail-card" id="detailCard">
+            <!-- ヘッダー -->
+            <div class="detail-header">
+                <div class="game-title" id="gameTitle">ゲームタイトル</div>
+                <div class="game-subinfo">
+                    <span class="badge-cat" id="gameCategory">カテゴリー</span>
+                    <span id="gameDeveloper">開発元: 不明</span>
+                    <span id="gameYear">2024</span>
+                    <span id="gameLang">言語: 日本語</span>
+                </div>
+            </div>
+
+            <!-- ギャラリー -->
+            <div class="gallery-section">
+                <div class="gallery-label">📷 スクリーンショット</div>
+                <div class="gallery-main" id="galleryMain">
+                    <img id="mainImage" src="" alt="スクリーンショット" />
+                </div>
+                <div class="gallery-thumbs" id="galleryThumbs">
+                    <!-- JavaScriptで生成 -->
+                </div>
+            </div>
+
+            <!-- 本文 -->
+            <div class="detail-body">
+                <div class="detail-left">
+                    <div class="desc-section">
+                        <div class="desc-label">📖 ゲーム概要</div>
+                        <div class="desc-text" id="gameDesc">
+                            ここにゲームの詳細な説明が入ります。
+                        </div>
+                        <div class="detail-tags" id="gameTags"></div>
+                    </div>
+                </div>
+
+                <div class="detail-right">
+                    <div class="info-box">
+                        <div class="box-label">🖥️ プラットフォーム & 価格（日本円）</div>
+                        <div class="platform-list" id="platformList"></div>
+                        <button class="purchase-btn" id="favoriteBtn" onclick="toggleFavorite()">❤️ お気に入りに追加</button>
+
+                        <div class="detail-meta-grid">
+                            <div class="meta-item">
+                                <div class="meta-label">発売日</div>
+                                <div class="meta-value" id="metaRelease">----</div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">対応言語</div>
+                                <div class="meta-value" id="metaLang">----</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align:center; margin-top: 24px; color: #2a5a7a; font-size: 14px; opacity:0.7;">
+            ※ すべての価格・情報はサンプルです。実際のデータに差し替えてください。
+        </div>
+    </div>
+
+    <!-- ===== フッター ===== -->
+    <footer class="footer">
+        <span>© 2026 GameHub · 授業課題 · Steam風 青テーマ</span>
+        <span>
+            <a href="index.html">ストア</a> ·
+            <a href="#">企画書</a> ·
+            <a href="#">GitHub</a>
+        </span>
+    </footer>
+
+    <script>
+        // ================================
+        // ゲームデータ (30個)
+        // ================================
+        const games = [
+            {
+                id: 1,
+                title: "GTA5",
+                category: "アクション",
+                year: 2013,
+                developer: "Rockstar Games",
+                desc: "ロスサントスという広大なオープンワールドを舞台に、3人の主人公を切り替えながら進めるクライムアクションの金字塔。ストーリー、やり込み要素、オンライン全てが圧倒的ボリューム。",
+                release: "2013-09-17",
+                platform: { windows: true, mac: false, linux: false },
+                price: { windows: 4980, mac: null, linux: null },
+                lang: "日本語 / 英語 / 中国語",
+                tags: ["オープンワールド", "アクション", "クライム"]
+            },
+            {
+                id: 2,
+                title: "デスティニー2",
+                category: "シューティング",
+                year: 2017,
+                developer: "Bungie",
+                desc: "Bungieが贈るSFMMOFPSの金字塔。ソロからレイドまで幅広いコンテンツがあり、銃器の撃ち応えとクラスごとのアビリティが魅力。",
+                release: "2017-09-06",
+                platform: { windows: true, mac: false, linux: false },
+                price: { windows: 0, mac: null, linux: null },
+                lang: "日本語 / 英語",
+                tags: ["FPS", "MMO", "SF"]
+            },
+            {
+                id: 3,
+                title: "ホロウナイト",
+                category: "アクション",
+                year: 2017,
+                developer: "Team Cherry",
+                desc: "手描きの美しい2Dアートと緻密な世界観が魅力のメトロイドヴァニア。難易度は高いが、探索の楽しさと戦闘の気持ちよさが抜群。",
+                release: "2017-02-24",
+                platform: { windows: true, mac: true, linux: true },
+                price: { windows: 1480, mac: 1480, linux: 1480 },
+                lang: "日本語 / 英語 / 中国語",
+                tags: ["メトロイドヴァニア", "アクション", "インディー"]
+            },
+            {
+                id: 4,
+                title: "CoD ブラックオプス6",
+                category: "シューティング",
+                year: 2024,
+                developer: "Treyarch",
+                desc: "人気FPSシリーズ最新作。90年代を舞台にしたスパイアクションストーリーと高速なマルチプレイが特徴。",
+                release: "2024-10-25",
+                platform: { windows: true, mac: false, linux: false },
+                price: { windows: 8980, mac: null, linux: null },
+                lang: "日本語 / 英語",
+                tags: ["FPS", "マルチプレイ", "ミリタリー"]
+            },
+            {
+                id: 5,
+                title: "バイオハザード RE:9",
+                category: "アクション",
+                year: 2025,
+                developer: "Capcom",
+                desc: "カプコンが贈るサバイバルホラーシリーズ最新作。リアルなグラフィックと緊迫感あふれる探索・戦闘が特徴。",
+                release: "2025-05-15",
+                platform: { windows: true, mac: false, linux: false },
+                price: { windows: 8980, mac: null, linux: null },
+                lang: "日本語 / 英語",
+                tags: ["サバイバルホラー", "アクション", "ゾンビ"]
+            },
+            {
+                id: 6,
+                title: "メタルギアソリッドV",
+                category: "アクション",
+                year: 2015,
+                developer: "Kojima Productions",
+                desc: "小島秀夫監督の集大成。オープンワールドステルスアクション。自由な作戦立案と数え切れないギミックが魅力。",
+                release: "2015-09-01",
+                platform: { windows: true, mac: false, linux: false },
+                price: { windows: 3980, mac: null, linux: null },
+                lang: "日本語 / 英語",
+                tags: ["ステルス", "オープンワールド", "SF"]
+            },
+            {
+                id: 7,
+                title: "エスケープフロムタルコフ",
+                category: "シューティング",
+                year: 2017,
+                developer: "Battlestate Games",
+                desc: "リアルすぎるFPSサバイバルシューター。マップでアイテムを集め生還を目指す緊張感は他に類を見ない。",
+                release: "2017-07-28",
+                platform: { windows: true, mac: false, linux: false },
+                price: { windows: 4980, mac: null, linux: null },
+                lang: "英語 / ロシア語",
+                tags: ["FPS", "サバイバル", "ミリタリー"]
+            },
+            {
+                id: 8,
+                title: "カウンターストライク2",
+                category: "シューティング",
+                year: 2023,
+                developer: "Valve",
+                desc: "世界で最もプレイされているFPSの最新版。Source 2エンジンによる美麗なグラフィックと戦術性の高さが魅力。",
+                release: "2023-09-27",
+                platform: { windows: true, mac: false, linux: false },
+                price: { windows: 0, mac: null, linux: null },
+                lang: "日本語 / 英語 / 中国語",
+                tags: ["FPS", "eスポーツ", "マルチプレイ"]
+            },
+            {
+                id: 9,
+                title: "サイバーパンク2077",
+                category: "RPG",
+                year: 2020,
+                developer: "CD Projekt Red",
+                desc: "近未来のナイトシティを舞台にしたオープンワールドRPG。数々のアップデートで劇的に進化した。",
+                release: "2020-12-10",
+                platform: { windows: true, mac: false, linux: false },
+                price: { windows: 5980, mac: null, linux: null },
+                lang: "日本語 / 英語 / 中国語",
+                tags: ["オープンワールド", "RPG", "SF"]
+            },
+            {
+                id: 10,
+                title: "ホライゾン 禁断の西部",
+                category: "RPG",
+                year: 2022,
+                developer: "Guerrilla Games",
+                desc: "機械生物が闊歩する美しいポストアポカリプス世界。前作からスケールアップしたオープンワールド。",
+                release: "2022-02-18",
+                platform: { windows: true, mac: false, linux: false },
+                price: { windows: 6980, mac: null, linux: null },
+                lang: "日本語 / 英語 / 中国語",
+                tags: ["オープンワールド", "RPG", "SF"]
+            },
+            {
+                id: 11,
+                title: "モンスターハンターワールド",
+                category: "アクション",
+                year: 2018,
+                developer: "Capcom",
+                desc: "広大なフィールドで巨大なモンスターを狩るアクションゲーム。シリーズ最高の売上を記録した。",
+                release: "2018-01-26",
+                platform: { windows: true, mac: false, linux: false },
+                price: { windows: 4980, mac: null, linux: null },
+                lang: "日本語 / 英語 / 中国語",
+                tags: ["アクション", "狩りゲー", "Co-op"]
+            },
+            {
+                id: 12,
+                title: "ヘルダイバーズ2",
+                category: "シューティング",
+                year: 2024,
+                developer: "Arrowhead Game Studios",
+                desc: "三人称視点の協力型シューター。惑星を解放するために仲間と共に戦う。今年最大のヒット作。",
+                release: "2024-02-08",
+                platform: { windows: true, mac: false, linux: false },
+                price: { windows: 3980, mac: null, linux: null },
+                lang: "日本語 / 英語 / 中国語",
+                tags: ["協力プレイ", "SF", "シューティング"]
+            },
+            {
+                id: 13,
+                title: "バルダーズ・ゲート3",
+                category: "RPG",
+                year: 2023,
+                developer: "Larian Studios",
+                desc: "D&Dをベースにした究極のCRPG。自由度と深いストーリーでGOTYを受賞した。",
+                release: "2023-08-03",
+                platform: { windows: true, mac: true, linux: false },
+                price: { windows: 5980, mac: 5980, linux: null },
+                lang: "日本語 / 英語 / 中国語",
+                tags: ["RPG", "ストーリー重視", "ターン制"]
+            },
+            {
+                id: 14,
+                title: "ダークソウル3",
+                category: "RPG",
+                year: 2016,
+                developer: "FromSoftware",
+                desc: "フロム・ソフトウェアが贈るアクションRPGの傑作。難易度の高さと達成感が中毒性を生む。",
+                release: "2016-03-24",
+                platform: { windows: true, mac: false, linux: false },
+                price: { windows: 3980, mac: null, linux: null },
+                lang: "日本語 / 英語 / 中国語",
+                tags: ["ソウルライク", "アクションRPG", "ダークファンタジー"]
+            },
+            {
+                id: 15,
+                title: "スレイ・ザ・スパイア2",
+                category: "ストラテジー",
+                year: 2025,
+                developer: "Mega Crit Games",
+                desc: "デッキ構築ローグライクの金字塔『スレイ・ザ・スパイア』の待望の続編。",
+                release: "2025-04-01",
+                platform: { windows: true, mac: true, linux: true },
+                price: { windows: 2980, mac: 2980, linux: 2980 },
+                lang: "日本語 / 英語 / 中国語",
+                tags: ["ローグライク", "カードゲーム", "戦略"]
+            },
+            {
+                id: 16,
+                title: "テラリア",
+                category: "アクション",
+                year: 2011,
+                developer: "Re-Logic",
+                desc: "2Dサンドボックスアドベンチャーの金字塔。発売から10年以上経ってもアップデートが続く。",
+                release: "2011-05-16",
+                platform: { windows: true, mac: true, linux: true },
+                price: { windows: 980, mac: 980, linux: 980 },
+                lang: "日本語 / 英語 / 中国語",
+                tags: ["サンドボックス", "アドベンチャー", "クラフト"]
+            },
+            {
+                id: 17,
+                title: "エルデンリング",
+                category: "RPG",
+                year: 2022,
+                developer: "FromSoftware",
+                desc: "オープンワールドアクションRPGの最高峰。広大なフィールドと難易度の高いボス戦が魅力。",
+                release: "2022-02-25",
+                platform: { windows: true, mac: false, linux: false },
+                price: { windows: 5980, mac: null, linux: null },
+                lang: "日本語 / 英語 / 中国語",
+                tags: ["オープンワールド", "ソウルライク", "アクションRPG"]
+            },
+            {
+                id: 18,
+                title: "ウィッチャー3",
+                category: "RPG",
+                year: 2015,
+                developer: "CD Projekt Red",
+                desc: "オープンワールドRPGの歴史を変えた傑作。ゲラルトの物語は圧倒的な没入感を提供する。",
+                release: "2015-05-19",
+                platform: { windows: true, mac: false, linux: false },
+                price: { windows: 3980, mac: null, linux: null },
+                lang: "日本語 / 英語 / 中国語",
+                tags: ["オープンワールド", "RPG", "ファンタジー"]
+            },
+            {
+                id: 19,
+                title: "レッド・デッド・リデンプション2",
+                category: "アクション",
+                year: 2018,
+                developer: "Rockstar Games",
+                desc: "Rockstarが描く西部開拓時代の叙事詩。アーサー・モーガンの感動的な物語。",
+                release: "2018-10-26",
+                platform: { windows: true, mac: false, linux: false },
+                price: { windows: 4980, mac: null, linux: null },
+                lang: "日本語 / 英語 / 中国語",
+                tags: ["オープンワールド", "ウェスタン", "ストーリー重視"]
+            },
+            {
+                id: 20,
+                title: "ゴッド・オブ・ウォー ラグナロク",
+                category: "アクション",
+                year: 2022,
+                developer: "Santa Monica Studio",
+                desc: "北欧神話を舞台にしたアクションアドベンチャーの最高峰。クレイトスとアトレウスの物語。",
+                release: "2022-11-09",
+                platform: { windows: true, mac: false, linux: false },
+                price: { windows: 6980, mac: null, linux: null },
+                lang: "日本語 / 英語 / 中国語",
+                tags: ["アクションアドベンチャー", "北欧神話", "ストーリー重視"]
+            },
+            {
+                id: 21,
+                title: "スパイダーマン2",
+                category: "アクション",
+                year: 2023,
+                developer: "Insomniac Games",
+                desc: "ピーターとマイルズ、2人のスパイダーマンを切り替えながらニューヨークを駆け回る。",
+                release: "2023-10-20",
+                platform: { windows: false, mac: false, linux: false },
+                price: { windows: null, mac: null, linux: null },
+                lang: "日本語 / 英語",
+                tags: ["アクションアドベンチャー", "ヒーロー", "オープンワールド"]
+            },
+            {
+                id: 22,
+                title: "ファイナルファンタジーXVI",
+                category: "RPG",
+                year: 2023,
+                developer: "Square Enix",
+                desc: "ダークファンタジー世界を舞台に、召喚獣同士の壮絶なバトルと重厚なストーリーが展開する。",
+                release: "2023-06-22",
+                platform: { windows: true, mac: false, linux: false },
+                price: { windows: 8980, mac: null, linux: null },
+                lang: "日本語 / 英語 / 中国語",
+                tags: ["JRPG", "ファンタジー", "アクションRPG"]
+            },
+            {
+                id: 23,
+                title: "ゴースト・オブ・ツシマ",
+                category: "アクション",
+                year: 2020,
+                developer: "Sucker Punch",
+                desc: "元寇時代の対馬を舞台にしたオープンワールドアクション。侍として戦うか忍び寄るか。",
+                release: "2020-07-17",
+                platform: { windows: true, mac: false, linux: false },
+                price: { windows: 5980, mac: null, linux: null },
+                lang: "日本語 / 英語 / 中国語",
+                tags: ["オープンワールド", "侍", "アクションアドベンチャー"]
+            },
+            {
+                id: 24,
+                title: "デス・ストランディング",
+                category: "アクション",
+                year: 2019,
+                developer: "Kojima Productions",
+                desc: "『繋ぐ』ことをテーマにした異色のオープンワールドゲーム。ノーマン・リーダスら豪華俳優陣が出演。",
+                release: "2019-11-08",
+                platform: { windows: true, mac: false, linux: false },
+                price: { windows: 3980, mac: null, linux: null },
+                lang: "日本語 / 英語",
+                tags: ["オープンワールド", "SF", "独特なゲーム性"]
+            },
+            {
+                id: 25,
+                title: "バイオハザード RE:4",
+                category: "アクション",
+                year: 2023,
+                developer: "Capcom",
+                desc: "サバイバルホラーの金字塔が現代に甦る。レオン・ケネディの物語を最新グラフィックで再構築。",
+                release: "2023-03-24",
+                platform: { windows: true, mac: false, linux: false },
+                price: { windows: 4980, mac: null, linux: null },
+                lang: "日本語 / 英語 / 中国語",
+                tags: ["サバイバルホラー", "アクション", "リメイク"]
+            },
+            {
+                id: 26,
+                title: "ストレイ",
+                category: "アドベンチャー",
+                year: 2022,
+                developer: "BlueTwelve Studio",
+                desc: "野良猫になってサイバーシティを探索するユニークなアドベンチャー。猫視点の世界観が話題に。",
+                release: "2022-07-19",
+                platform: { windows: true, mac: false, linux: false },
+                price: { windows: 1980, mac: null, linux: null },
+                lang: "日本語 / 英語 / 中国語",
+                tags: ["アドベンチャー", "インディー", "猫"]
+            },
+            {
+                id: 27,
+                title: "It Takes Two",
+                category: "アドベンチャー",
+                year: 2021,
+                developer: "Hazelight Studios",
+                desc: "GOTYを受賞した2人専用の協力型アクションアドベンチャー。息の合った連携が必須。",
+                release: "2021-03-26",
+                platform: { windows: true, mac: false, linux: false },
+                price: { windows: 3980, mac: null, linux: null },
+                lang: "日本語 / 英語 / 中国語",
+                tags: ["協力プレイ", "アドベンチャー", "パズル"]
+            },
+            {
+                id: 28,
+                title: "ディスコ・エリジウム",
+                category: "RPG",
+                year: 2019,
+                developer: "ZA/UM",
+                desc: "探偵になって廃墟の街で事件を解決する異色のRPG。圧倒的なテキスト量と哲学的テーマ。",
+                release: "2019-10-15",
+                platform: { windows: true, mac: true, linux: false },
+                price: { windows: 2980, mac: 2980, linux: null },
+                lang: "日本語 / 英語 / 中国語",
+                tags: ["RPG", "ストーリー重視", "独特な世界観"]
+            },
+            {
+                id: 29,
+                title: "サブノーティカ",
+                category: "アドベンチャー",
+                year: 2018,
+                developer: "Unknown Worlds",
+                desc: "異星の海洋惑星で生き残る水中サバイバルアドベンチャー。美しい海中世界と恐怖の深海探索。",
+                release: "2018-01-23",
+                platform: { windows: true, mac: true, linux: false },
+                price: { windows: 2980, mac: 2980, linux: null },
+                lang: "日本語 / 英語 / 中国語",
+                tags: ["サバイバル", "海洋", "アドベンチャー"]
+            },
+            {
+                id: 30,
+                title: "ハデス2",
+                category: "アクション",
+                year: 2024,
+                developer: "Supergiant Games",
+                desc: "ギリシャ神話を舞台にしたローグライクアクションの新境地。新たな主人公と多彩な武器。",
+                release: "2024-05-06",
+                platform: { windows: true, mac: false, linux: false },
+                price: { windows: 2980, mac: null, linux: null },
+                lang: "日本語 / 英語 / 中国語",
+                tags: ["ローグライク", "アクション", "神話"]
+            }
+        ];
+
+        // ================================
+        // スクリーンショット画像マッピング（各ゲーム4枚）
+        // ================================
+        const screenshotMap = {
+            1: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/271590/ss_1e6c1b0f4b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/271590/ss_2f7d8e9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/271590/ss_3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/271590/ss_4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3.jpg'
+            ],
+            2: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1085660/ss_1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1085660/ss_2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1085660/ss_3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1085660/ss_4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3.jpg'
+            ],
+            3: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/367520/ss_1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/367520/ss_2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/367520/ss_3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/367520/ss_4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3.jpg'
+            ],
+            4: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1938090/ss_1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1938090/ss_2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1938090/ss_3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1938090/ss_4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3.jpg'
+            ],
+            5: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2050650/ss_1a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2050650/ss_2b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2050650/ss_3c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2050650/ss_4d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7.jpg'
+            ],
+            6: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/287700/ss_1e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/287700/ss_2f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/287700/ss_3a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/287700/ss_4b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1.jpg'
+            ],
+            7: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1238840/ss_1c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1238840/ss_2d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1238840/ss_3e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1238840/ss_4f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5.jpg'
+            ],
+            8: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/730/ss_1a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/730/ss_2b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/730/ss_3c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/730/ss_4d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9.jpg'
+            ],
+            9: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1091500/ss_1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1091500/ss_2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1091500/ss_3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1091500/ss_4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3.jpg'
+            ],
+            10: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2420110/ss_1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2420110/ss_2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2420110/ss_3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2420110/ss_4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3.jpg'
+            ],
+            11: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/582010/ss_1a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/582010/ss_2b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/582010/ss_3c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/582010/ss_4d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7.jpg'
+            ],
+            12: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/553850/ss_1e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/553850/ss_2f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/553850/ss_3a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/553850/ss_4b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1.jpg'
+            ],
+            13: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1086940/ss_1c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1086940/ss_2d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1086940/ss_3e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1086940/ss_4f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5.jpg'
+            ],
+            14: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/374320/ss_1a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/374320/ss_2b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/374320/ss_3c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/374320/ss_4d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9.jpg'
+            ],
+            15: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/646570/ss_1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/646570/ss_2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/646570/ss_3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/646570/ss_4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3.jpg'
+            ],
+            16: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/105600/ss_1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/105600/ss_2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/105600/ss_3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/105600/ss_4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3.jpg'
+            ],
+            17: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1245620/ss_1a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1245620/ss_2b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1245620/ss_3c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1245620/ss_4d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7.jpg'
+            ],
+            18: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/292030/ss_1e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/292030/ss_2f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/292030/ss_3a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/292030/ss_4b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1.jpg'
+            ],
+            19: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1174180/ss_1c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1174180/ss_2d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1174180/ss_3e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1174180/ss_4f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5.jpg'
+            ],
+            20: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1593500/ss_1a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1593500/ss_2b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1593500/ss_3c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1593500/ss_4d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9.jpg'
+            ],
+            21: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1817070/ss_1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1817070/ss_2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1817070/ss_3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1817070/ss_4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3.jpg'
+            ],
+            22: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1895090/ss_1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1895090/ss_2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1895090/ss_3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1895090/ss_4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3.jpg'
+            ],
+            23: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2215430/ss_1a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2215430/ss_2b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2215430/ss_3c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2215430/ss_4d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7.jpg'
+            ],
+            24: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1850570/ss_1e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1850570/ss_2f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1850570/ss_3a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1850570/ss_4b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1.jpg'
+            ],
+            25: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2050650/ss_1c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2050650/ss_2d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2050650/ss_3e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2050650/ss_4f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5.jpg'
+            ],
+            26: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1332010/ss_1a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1332010/ss_2b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1332010/ss_3c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1332010/ss_4d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9.jpg'
+            ],
+            27: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1426210/ss_1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1426210/ss_2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1426210/ss_3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1426210/ss_4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3.jpg'
+            ],
+            28: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/632470/ss_1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/632470/ss_2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/632470/ss_3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/632470/ss_4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3.jpg'
+            ],
+            29: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/264710/ss_1a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/264710/ss_2b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/264710/ss_3c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/264710/ss_4d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7.jpg'
+            ],
+            30: [
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1145350/ss_1e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1145350/ss_2f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1145350/ss_3a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0.jpg',
+                'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1145350/ss_4b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1.jpg'
+            ]
+        };
+
+        // ================================
+        // ページ描画
+        // ================================
+        function getGameIdFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            return parseInt(params.get('id'));
+        }
+
+        const gameId = getGameIdFromURL();
+        const game = games.find(g => g.id === gameId);
+
+        function renderDetail() {
+            if (!game) {
+                document.getElementById('detailCard').innerHTML = `
+                            <div style="padding:60px 40px; text-align:center;">
+                                <h2 style="color:#0b2a44;">⚠️ ゲームが見つかりません</h2>
+                                <p style="color:#3a6a8a; margin-top:12px;">ID: ${gameId} のゲームは存在しません。</p>
+                                <a href="index.html" style="display:inline-block; margin-top:20px; color:#4a90d9; font-weight:700;">← ストアに戻る</a>
+                            </div>
+                        `;
+                return;
+            }
+
+            // タイトル
+            document.getElementById('gameTitle').textContent = game.title;
+            document.getElementById('gameCategory').textContent = game.category;
+            document.getElementById('gameDeveloper').textContent = `開発元: ${game.developer}`;
+            document.getElementById('gameYear').textContent = game.year;
+            document.getElementById('gameLang').textContent = `言語: ${game.lang}`;
+
+            // 説明
+            document.getElementById('gameDesc').textContent = game.desc;
+
+            // タグ
+            const tagsContainer = document.getElementById('gameTags');
+            tagsContainer.innerHTML = game.tags.map(t =>
+                `<span class="tag">#${t}</span>`
+            ).join('');
+
+            // メタ情報
+            document.getElementById('metaRelease').textContent = game.release;
+            document.getElementById('metaLang').textContent = game.lang;
+
+            // ===== スクリーンショット =====
+            const thumbsContainer = document.getElementById('galleryThumbs');
+            const mainImg = document.getElementById('mainImage');
+
+            const screenshots = screenshotMap[game.id] || [];
+
+            if (screenshots.length > 0) {
+                mainImg.src = screenshots[0];
+                mainImg.alt = `${game.title} スクリーンショット 1`;
+
+                thumbsContainer.innerHTML = '';
+                screenshots.forEach((url, index) => {
+                    const thumb = document.createElement('div');
+                    thumb.className = 'thumb' + (index === 0 ? ' active' : '');
+                    const img = document.createElement('img');
+                    img.src = url;
+                    img.alt = `サムネイル ${index + 1}`;
+                    img.onerror = function() {
+                        this.parentElement.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#8ab0cc;font-size:24px;">🖼️</div>';
+                    };
+                    thumb.appendChild(img);
+                    thumb.addEventListener('click', () => {
+                        mainImg.src = url;
+                        mainImg.alt = `${game.title} スクリーンショット ${index + 1}`;
+                        document.querySelectorAll('.gallery-thumbs .thumb').forEach(t => t.classList.remove('active'));
+                        thumb.classList.add('active');
+                    });
+                    thumbsContainer.appendChild(thumb);
+                });
+            } else {
+                mainImg.style.display = 'none';
+                const parent = mainImg.parentElement;
+                const placeholder = document.createElement('div');
+                placeholder.style.cssText =
+                    'width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#c8dcee,#aac0d8);color:#4a7a9a;font-size:24px;font-weight:600;';
+                placeholder.textContent = '🖼️ スクリーンショット未設定';
+                parent.appendChild(placeholder);
+            }
+
+            // ===== プラットフォーム & 価格 =====
+            const platformList = document.getElementById('platformList');
+            const platforms = [
+                { key: 'windows', label: 'Windows', icon: '🪟' },
+                { key: 'mac', label: 'Mac', icon: '🍎' },
+                { key: 'linux', label: 'Linux', icon: '🐧' }
+            ];
+
+            platformList.innerHTML = '';
+            let hasAnyPlatform = false;
+            platforms.forEach(p => {
+                const available = game.platform[p.key];
+                const price = game.price[p.key];
+                if (available) {
+                    hasAnyPlatform = true;
+                    const item = document.createElement('div');
+                    item.className = 'platform-item';
+                    item.innerHTML = `
+                                <span class="plat-name"><span class="icon">${p.icon}</span> ${p.label}</span>
+                                <span class="plat-price">¥${price ? price.toLocaleString() : '???'}</span>
+                            `;
+                    platformList.appendChild(item);
+                }
+            });
+
+            if (!hasAnyPlatform) {
+                platformList.innerHTML = `
+                            <div style="padding:12px; text-align:center; color:#8ab0cc; font-size:14px;">
+                                対応プラットフォームはありません
+                            </div>
+                        `;
+            }
+        }
+
+        renderDetail();
+        // ================================
+// お気に入り機能
+// ================================
+function toggleFavorite() {
+    const user = JSON.parse(localStorage.getItem('gamehub_current_user'));
+    if (!user) {
+        if (confirm('お気に入りに追加するにはログインが必要です。\nログインページへ移動しますか？')) {
+            window.location.href = 'login.html';
+        }
+        return;
+    }
+
+    const gameId = getGameIdFromURL();
+    const users = JSON.parse(localStorage.getItem('gamehub_users') || '[]');
+    const userIndex = users.findIndex(u => u.id === user.id);
+
+    if (userIndex === -1) {
+        alert('ユーザー情報が見つかりません。再度ログインしてください。');
+        return;
+    }
+
+    const favorites = users[userIndex].favorites || [];
+    const isFavorited = favorites.includes(gameId);
+
+    if (isFavorited) {
+        // お気に入り解除
+        users[userIndex].favorites = favorites.filter(id => id !== gameId);
+        document.getElementById('favoriteBtn').textContent = '🤍 お気に入りに追加';
+        document.getElementById('favoriteBtn').style.background = 'rgba(255,255,255,0.06)';
+        document.getElementById('favoriteBtn').style.color = '#ccc';
+    } else {
+        // お気に入り追加
+        users[userIndex].favorites = [...favorites, gameId];
+        document.getElementById('favoriteBtn').textContent = '❤️ お気に入り済み';
+        document.getElementById('favoriteBtn').style.background = 'rgba(245,200,66,0.15)';
+        document.getElementById('favoriteBtn').style.color = '#f5c842';
+    }
+
+    saveUsers(users);
+    // セッション更新
+    localStorage.setItem('gamehub_current_user', JSON.stringify(users[userIndex]));
+}
+
+function saveUsers(users) {
+    localStorage.setItem('gamehub_users', JSON.stringify(users));
+}
+
+// ページ読み込み時にお気に入り状態をチェック
+function checkFavoriteStatus() {
+    const user = JSON.parse(localStorage.getItem('gamehub_current_user'));
+    if (!user) return;
+
+    const gameId = getGameIdFromURL();
+    const users = JSON.parse(localStorage.getItem('gamehub_users') || '[]');
+    const currentUser = users.find(u => u.id === user.id);
+    if (!currentUser) return;
+
+    const favorites = currentUser.favorites || [];
+    const isFavorited = favorites.includes(gameId);
+
+    const btn = document.getElementById('favoriteBtn');
+    if (isFavorited) {
+        btn.textContent = '❤️ お気に入り済み';
+        btn.style.background = 'rgba(245,200,66,0.15)';
+        btn.style.color = '#f5c842';
+    } else {
+        btn.textContent = '🤍 お気に入りに追加';
+        btn.style.background = 'rgba(255,255,255,0.06)';
+        btn.style.color = '#ccc';
+    }
+}
+
+// 在 renderDetail 函数最后调用
+// 或者在页面加载后调用
+document.addEventListener('DOMContentLoaded', function() {
+    // 其他初始化...
+    checkFavoriteStatus();
+});
+    </script>
+
+</body>
+</html>

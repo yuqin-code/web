@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>マイページ - GameHub</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        .profile-wrapper {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+
+        /* 未ログイン */
+        .profile-not-login {
+            text-align: center;
+            padding: 80px 20px;
+            background: rgba(20, 20, 20, 0.9);
+            border-radius: 20px;
+            border: 1px solid rgba(245, 200, 66, 0.08);
+        }
+        .profile-not-login .icon {
+            font-size: 72px;
+            margin-bottom: 20px;
+        }
+        .profile-not-login h2 {
+            color: #f5c842;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        .profile-not-login p {
+            color: #888;
+            font-size: 16px;
+            margin-bottom: 24px;
+        }
+        .profile-not-login .btn-group {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .profile-not-login .btn-group a {
+            padding: 12px 36px;
+            border-radius: 10px;
+            font-weight: 700;
+            text-decoration: none;
+            font-size: 16px;
+            transition: 0.2s;
+        }
+        .profile-not-login .btn-login {
+            background: #f5c842;
+            color: #0a0a0a;
+        }
+        .profile-not-login .btn-login:hover {
+            background: #ffd95e;
+            transform: scale(1.03);
+        }
+        .profile-not-login .btn-register {
+            background: rgba(255, 255, 255, 0.06);
+            color: #ccc;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .profile-not-login .btn-register:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        /* ログイン後のプロフィール */
+        .profile-card {
+            background: rgba(20, 20, 20, 0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            border: 1px solid rgba(245, 200, 66, 0.08);
+            overflow: hidden;
+            display: none;
+        }
+        .profile-card .profile-header {
+            padding: 32px 36px 24px;
+            background: linear-gradient(135deg, rgba(245, 200, 66, 0.06), transparent);
+            border-bottom: 1px solid rgba(245, 200, 66, 0.06);
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            flex-wrap: wrap;
+        }
+        .profile-card .profile-avatar-wrapper {
+            position: relative;
+            flex-shrink: 0;
+        }
+        .profile-card .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: rgba(245, 200, 66, 0.1);
+            border: 3px solid #f5c842;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: 0.2s;
+            object-fit: cover;
+        }
+        .profile-card .profile-avatar:hover {
+            opacity: 0.8;
+        }
+        .profile-card .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .profile-card .avatar-edit-hint {
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(245, 200, 66, 0.9);
+            color: #0a0a0a;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 12px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+        .profile-card .profile-name {
+            font-size: 28px;
+            font-weight: 900;
+            color: #f5c842;
+        }
+        .profile-card .profile-email {
+            color: #888;
+            font-size: 15px;
+        }
+        .profile-card .profile-badge {
+            margin-left: auto;
+            background: rgba(245, 200, 66, 0.08);
+            color: #f5c842;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .profile-body {
+            padding: 28px 36px 36px;
+        }
+        .profile-body .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px 40px;
+            margin-bottom: 28px;
+        }
+        .profile-body .info-grid .info-item .label {
+            color: #666;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .profile-body .info-grid .info-item .value {
+            color: #eee;
+            font-size: 18px;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+        .profile-body .info-grid .info-item .value .empty {
+            color: #555;
+            font-weight: 400;
+        }
+
+        /* お気に入りゲーム - カードスタイル */
+        .favorites-section {
+            border-top: 1px solid rgba(245, 200, 66, 0.06);
+            padding-top: 24px;
+        }
+        .favorites-section .favorites-title {
+            color: #f5c842;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+        .favorites-section .favorites-title span {
+            color: #888;
+            font-weight: 400;
+            font-size: 14px;
+        }
+        .favorites-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 18px;
+        }
+        .favorites-grid .fav-card {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            transition: 0.3s;
+            text-decoration: none;
+            color: inherit;
+            cursor: pointer;
+        }
+        .favorites-grid .fav-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(245, 200, 66, 0.2);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+        .favorites-grid .fav-card .fav-cover {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background-size: cover;
+            background-position: center;
+            background-color: #1a1a1a;
+        }
+        .favorites-grid .fav-card .fav-info {
+            padding: 12px 14px 16px;
+        }
+        .favorites-grid .fav-card .fav-info .fav-title {
+            font-weight: 700;
+            color: #f0f0f0;
+            font-size: 15px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .favorites-grid .fav-card .fav-info .fav-tags {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+        .favorites-grid .fav-card .fav-info .fav-tags span {
+            background: rgba(245, 200, 66, 0.08);
+            color: #f5c842;
+            font-size: 9px;
+            padding: 1px 8px;
+            border-radius: 10px;
+        }
+        .favorites-grid .fav-empty {
+            color: #555;
+            font-size: 14px;
+            padding: 30px 0;
+            grid-column: 1 / -1;
+            text-align: center;
+        }
+
+        /* アクションボタン */
+        .profile-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(245, 200, 66, 0.06);
+            flex-wrap: wrap;
+        }
+        .profile-actions .btn-edit {
+            padding: 10px 28px;
+            background: rgba(245, 200, 66, 0.08);
+            color: #f5c842;
+            border: 1px solid rgba(245, 200, 66, 0.12);
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 14px;
+        }
+        .profile-actions .btn-edit:hover {
+            background: rgba(245, 200, 66, 0.16);
+        }
+        .profile-actions .btn-logout {
+            padding: 10px 28px;
+            background: rgba(255, 107, 107, 0.06);
+            color: #ff6b6b;
+            border: 1px solid rgba(255, 107, 107, 0.1);
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 14px;
+        }
+        .profile-actions .btn-logout:hover {
+            background: rgba(255, 107, 107, 0.14);
+        }
+
+        /* 編集モーダル */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+        .modal-box {
+            background: #1a1a1a;
+            border-radius: 20px;
+            padding: 32px 36px;
+            max-width: 480px;
+            width: 100%;
+            border: 1px solid rgba(245, 200, 66, 0.08);
+        }
+        .modal-box h3 {
+            color: #f5c842;
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+        .modal-box .form-group {
+            margin-bottom: 16px;
+        }
+        .modal-box .form-group label {
+            display: block;
+            color: #aaa;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .modal-box .form-group input,
+        .modal-box .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+        }
+        .modal-box .form-group input:focus,
+        .modal-box .form-group select:focus {
+            border-color: #f5c842;
+        }
+        .modal-box .form-group .file-input-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: flex-start;
+        }
+        .modal-box .form-group .file-input-wrapper .avatar-preview {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(245, 200, 66, 0.1);
+            border: 2px solid rgba(245, 200, 66, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        .modal-box .form-group .file-input-wrapper .avatar-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .modal-box .form-group .file-input-wrapper input[type="file"] {
+            width: 100%;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px dashed rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            color: #888;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .modal-box .form-group .file-input-wrapper input[type="file"]::-webkit-file-upload-button {
+            background: rgba(245, 200, 66, 0.12);
+            color: #f5c842;
+            border: none;
+            padding: 4px 16px;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .modal-box .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .modal-box .modal-actions button {
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            font-size: 15px;
+            transition: 0.2s;
+        }
+        .modal-box .modal-actions .btn-save {
+            background: #f5c842;
+            color: #0a0a0a;
+        }
+        .modal-box .modal-actions .btn-save:hover {
+            background: #ffd95e;
+        }
+        .modal-box .modal-actions .btn-cancel {
+            background: rgba(255, 255, 255, 0.06);
+            color: #aaa;
+        }
+        .modal-box .modal-actions .btn-cancel:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+        .modal-box .form-group .file-input-wrapper .hint-text {
+            color: #555;
+            font-size: 11px;
+            margin-top: 2px;
+        }
+
+        @media (max-width: 600px) {
+            .profile-body .info-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            .profile-card .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            .profile-card .profile-badge {
+                margin-left: 0;
+            }
+            .favorites-grid {
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+                gap: 12px;
+            }
+            .profile-wrapper {
+                padding: 0 16px;
+                margin: 20px auto;
+            }
+            .modal-box {
+                padding: 24px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- トップバー -->
+    <header class="topbar">
+        <div class="logo">🎮 Game<span>Hub</span></div>
+        <div class="nav-links">
+            <a href="index.html">ストア</a>
+            <a href="library.html">ライブラリ</a>
+            <a href="profile.html" class="active">マイページ</a>
+        </div>
+        <div class="user-area" id="topbarUser">
+            <!-- JavaScriptで動的に表示 -->
+        </div>
+    </header>
+
+    <!-- ===== メイン ===== -->
+    <div class="profile-wrapper">
+
+        <!-- 未ログイン -->
+        <div class="profile-not-login" id="notLogin">
+            <div class="icon">🔐</div>
+            <h2>ログインしてください</h2>
+            <p>GameHubの全機能を利用するにはログインが必要です</p>
+            <div class="btn-group">
+                <a href="login.html" class="btn-login">ログイン</a>
+                <a href="register.html" class="btn-register">新規登録</a>
+            </div>
+        </div>
+
+        <!-- ログイン後のプロフィール -->
+        <div class="profile-card" id="profileCard">
+            <div class="profile-header">
+                <div class="profile-avatar-wrapper">
+                    <div class="profile-avatar" id="profileAvatar">
+                        👤
+                    </div>
+                    <span class="avatar-edit-hint">🖱️ クリック</span>
+                </div>
+                <div>
+                    <div class="profile-name" id="profileName">ユーザー名</div>
+                    <div class="profile-email" id="profileEmail">email@example.com</div>
+                </div>
+                <div class="profile-badge">✅ ログイン中</div>
+            </div>
+
+            <div class="profile-body">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="label">📧 メールアドレス</div>
+                        <div class="value" id="infoEmail">---</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="label">👤 ニックネーム</div>
+                        <div class="value" id="infoName">---</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="label">🎂 年齢</div>
+                        <div class="value" id="infoAge"><span class="empty">未設定</span></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="label">📅 登録日</div>
+                        <div class="value" id="infoJoined">---</div>
+                    </div>
+                </div>
+
+                <!-- お気に入りゲーム（カードスタイル） -->
+                <div class="favorites-section">
+                    <div class="favorites-title">❤️ お気に入りゲーム <span id="favCount">(0)</span></div>
+                    <div class="favorites-grid" id="favoritesGrid">
+                        <div class="fav-empty">まだお気に入りがありません<br />ゲームを探索してお気に入りを追加しましょう！</div>
+                    </div>
+                </div>
+
+                <!-- アクション -->
+                <div class="profile-actions">
+                    <button class="btn-edit" onclick="openEditModal()">✏️ プロフィール編集</button>
+                    <button class="btn-logout" onclick="handleLogout()">🚪 ログアウト</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 編集モーダル -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal-box">
+            <h3>✏️ プロフィール編集</h3>
+            <div class="form-group">
+                <label>🖼️ プロフィール画像</label>
+                <div class="file-input-wrapper">
+                    <div class="avatar-preview" id="editAvatarPreview">👤</div>
+                    <input type="file" id="editAvatarFile" accept="image/*" />
+                    <span class="hint-text">※ 5MB以下の画像を選択してください</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>👤 ニックネーム</label>
+                <input type="text" id="editName" placeholder="ニックネーム" />
+            </div>
+            <div class="form-group">
+                <label>🎂 年齢</label>
+                <input type="number" id="editAge" placeholder="例: 25" min="1" max="120" />
+            </div>
+            <div class="modal-actions">
+                <button class="btn-save" onclick="saveProfile()">💾 保存</button>
+                <button class="btn-cancel" onclick="closeEditModal()">キャンセル</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- フッター -->
+    <footer class="footer">
+        <span>© 2026 GameHub · 授業課題 · 黒黄テーマ</span>
+        <span>
+            <a href="index.html">ストア</a> ·
+            <a href="library.html">ライブラリ</a> ·
+            <a href="profile.html">マイページ</a>
+        </span>
+    </footer>
+
+    <script>
+        // ================================
+        // 現在のユーザー取得
+        // ================================
+        function getCurrentUser() {
+            const data = localStorage.getItem('gamehub_current_user');
+            return data ? JSON.parse(data) : null;
+        }
+
+        function getUsers() {
+            return JSON.parse(localStorage.getItem('gamehub_users') || '[]');
+        }
+
+        function saveUsers(users) {
+            localStorage.setItem('gamehub_users', JSON.stringify(users));
+        }
+
+        // ================================
+        // ゲームデータ
+        // ================================
+        const coverImages = {
+            1: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/271590/header.jpg',
+            2: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1085660/header.jpg',
+            3: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/367520/header.jpg',
+            4: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1938090/header.jpg',
+            5: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2050650/header.jpg',
+            6: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/287700/header.jpg',
+            7: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1238840/header.jpg',
+            8: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/730/header.jpg',
+            9: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1091500/header.jpg',
+            10: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2420110/header.jpg',
+            11: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/582010/header.jpg',
+            12: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/553850/header.jpg',
+            13: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1086940/header.jpg',
+            14: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/374320/header.jpg',
+            15: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/646570/header.jpg',
+            16: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/105600/header.jpg',
+            17: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg',
+            18: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/292030/header.jpg',
+            19: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1174180/header.jpg',
+            20: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1593500/header.jpg',
+            21: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1817070/header.jpg',
+            22: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1895090/header.jpg',
+            23: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2215430/header.jpg',
+            24: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1850570/header.jpg',
+            25: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2050650/header.jpg',
+            26: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1332010/header.jpg',
+            27: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1426210/header.jpg',
+            28: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/632470/header.jpg',
+            29: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/264710/header.jpg',
+            30: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1145350/header.jpg'
+        };
+
+        const gameData = [
+            { id: 1, title: "GTA5", tags: ["オープンワールド", "アクション"] },
+            { id: 2, title: "デスティニー2", tags: ["FPS", "MMO"] },
+            { id: 3, title: "ホロウナイト", tags: ["メトロイドヴァニア", "インディー"] },
+            { id: 4, title: "CoD ブラックオプス6", tags: ["FPS", "マルチプレイ"] },
+            { id: 5, title: "バイオハザード RE:9", tags: ["サバイバルホラー", "アクション"] },
+            { id: 6, title: "メタルギアソリッドV", tags: ["ステルス", "オープンワールド"] },
+            { id: 7, title: "エスケープフロムタルコフ", tags: ["FPS", "サバイバル"] },
+            { id: 8, title: "カウンターストライク2", tags: ["FPS", "eスポーツ"] },
+            { id: 9, title: "サイバーパンク2077", tags: ["オープンワールド", "RPG"] },
+            { id: 10, title: "ホライゾン 禁断の西部", tags: ["オープンワールド", "RPG"] },
+            { id: 11, title: "モンスターハンターワールド", tags: ["アクション", "Co-op"] },
+            { id: 12, title: "ヘルダイバーズ2", tags: ["協力プレイ", "SF"] },
+            { id: 13, title: "バルダーズ・ゲート3", tags: ["RPG", "ストーリー重視"] },
+            { id: 14, title: "ダークソウル3", tags: ["ソウルライク", "アクションRPG"] },
+            { id: 15, title: "スレイ・ザ・スパイア2", tags: ["ローグライク", "カードゲーム"] },
+            { id: 16, title: "テラリア", tags: ["サンドボックス", "クラフト"] },
+            { id: 17, title: "エルデンリング", tags: ["オープンワールド", "ソウルライク"] },
+            { id: 18, title: "ウィッチャー3", tags: ["オープンワールド", "RPG"] },
+            { id: 19, title: "レッド・デッド・リデンプション2", tags: ["オープンワールド", "ウェスタン"] },
+            { id: 20, title: "ゴッド・オブ・ウォー ラグナロク", tags: ["アクションアドベンチャー", "北欧神話"] },
+            { id: 21, title: "スパイダーマン2", tags: ["アクションアドベンチャー", "ヒーロー"] },
+            { id: 22, title: "ファイナルファンタジーXVI", tags: ["JRPG", "ファンタジー"] },
+            { id: 23, title: "ゴースト・オブ・ツシマ", tags: ["オープンワールド", "侍"] },
+            { id: 24, title: "デス・ストランディング", tags: ["オープンワールド", "SF"] },
+            { id: 25, title: "バイオハザード RE:4", tags: ["サバイバルホラー", "リメイク"] },
+            { id: 26, title: "ストレイ", tags: ["アドベンチャー", "インディー"] },
+            { id: 27, title: "It Takes Two", tags: ["協力プレイ", "アドベンチャー"] },
+            { id: 28, title: "ディスコ・エリジウム", tags: ["RPG", "ストーリー重視"] },
+            { id: 29, title: "サブノーティカ", tags: ["サバイバル", "海洋"] },
+            { id: 30, title: "ハデス2", tags: ["ローグライク", "アクション"] }
+        ];
+
+        // ================================
+        // トップバー更新
+        // ================================
+        function updateTopbar() {
+            const user = getCurrentUser();
+            const container = document.getElementById('topbarUser');
+            if (user) {
+                const avatarDisplay = user.avatarData ?
+                    `<img src="${user.avatarData}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid #f5c842;" />` :
+                    (user.avatar || '👤');
+                container.innerHTML = `
+                            <span style="color:#f5c842; font-size:14px; display:flex; align-items:center; gap:8px;">${avatarDisplay} ${user.name}</span>
+                            <a href="profile.html" class="login-btn" style="text-decoration:none; background:rgba(245,200,66,0.12); color:#f5c842; padding:8px 22px; border-radius:6px; font-weight:700; border:1px solid rgba(245,200,66,0.2);">マイページ</a>
+                        `;
+            } else {
+                container.innerHTML = `
+                            <span style="color:#aaaaaa; font-size:14px;">ゲスト</span>
+                            <div class="avatar">G</div>
+                            <a href="login.html" class="login-btn" style="text-decoration:none;">ログイン</a>
+                        `;
+            }
+        }
+
+        // ================================
+        // プロフィール表示
+        // ================================
+        function renderProfile() {
+            const user = getCurrentUser();
+            const notLogin = document.getElementById('notLogin');
+            const profileCard = document.getElementById('profileCard');
+
+            if (!user) {
+                notLogin.style.display = 'block';
+                profileCard.style.display = 'none';
+                updateTopbar();
+                return;
+            }
+
+            notLogin.style.display = 'none';
+            profileCard.style.display = 'block';
+
+            // アバター
+            const avatarEl = document.getElementById('profileAvatar');
+            if (user.avatarData) {
+                avatarEl.innerHTML = `<img src="${user.avatarData}" alt="avatar" />`;
+            } else {
+                avatarEl.textContent = user.avatar || '👤';
+            }
+
+            // 基本情報
+            document.getElementById('profileName').textContent = user.name;
+            document.getElementById('profileEmail').textContent = user.email;
+            document.getElementById('infoEmail').textContent = user.email;
+            document.getElementById('infoName').textContent = user.name;
+            document.getElementById('infoAge').innerHTML = user.age ? user.age + '歳' : '<span class="empty">未設定</span>';
+            document.getElementById('infoJoined').textContent = user.createdAt ? new Date(user.createdAt).toLocaleDateString('ja-JP') : '---';
+
+            // お気に入り（カードスタイル）
+            const favorites = user.favorites || [];
+            const grid = document.getElementById('favoritesGrid');
+            const count = document.getElementById('favCount');
+            count.textContent = `(${favorites.length})`;
+
+            if (favorites.length === 0) {
+                grid.innerHTML = `<div class="fav-empty">まだお気に入りがありません<br />ゲームを探索してお気に入りを追加しましょう！</div>`;
+            } else {
+                grid.innerHTML = favorites.map(id => {
+                    const game = gameData.find(g => g.id === id);
+                    if (!game) return '';
+                    const coverUrl = coverImages[id] || '';
+                    return `
+                                <a href="detail.html?id=${game.id}" class="fav-card">
+                                    <div class="fav-cover" style="background-image: url('${coverUrl}'); background-size: cover; background-position: center;"></div>
+                                    <div class="fav-info">
+                                        <div class="fav-title">${game.title}</div>
+                                        <div class="fav-tags">
+                                            ${game.tags.map(t => `<span>${t}</span>`).join('')}
+                                        </div>
+                                    </div>
+                                </a>
+                            `;
+                }).join('');
+            }
+
+            updateTopbar();
+
+            // 編集モーダルに現在の値をセット
+            document.getElementById('editName').value = user.name || '';
+            document.getElementById('editAge').value = user.age || '';
+            // アバタープレビュー
+            const preview = document.getElementById('editAvatarPreview');
+            if (user.avatarData) {
+                preview.innerHTML = `<img src="${user.avatarData}" alt="avatar" style="width:100%;height:100%;object-fit:cover;" />`;
+            } else {
+                preview.textContent = user.avatar || '👤';
+            }
+        }
+
+        // ================================
+        // 画像をBase64に変換（グローバル変数に保存）
+        // ================================
+        let tempAvatarData = null;
+
+        function handleAvatarUpload(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    resolve(e.target.result);
+                };
+                reader.onerror = function(e) {
+                    reject(e);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ================================
+        // プロフィール編集（モーダル）
+        // ================================
+        document.getElementById('editAvatarFile').addEventListener('change', async function(e) {
+            const file = this.files[0];
+            if (file) {
+                try {
+                    // 画像サイズチェック（5MBまで）
+                    if (file.size > 5 * 1024 * 1024) {
+                        alert('画像サイズは5MB以下にしてください');
+                        this.value = '';
+                        return;
+                    }
+                    const imageData = await handleAvatarUpload(file);
+                    tempAvatarData = imageData;
+                    const preview = document.getElementById('editAvatarPreview');
+                    preview.innerHTML = `<img src="${imageData}" alt="avatar" style="width:100%;height:100%;object-fit:cover;" />`;
+                } catch (err) {
+                    console.error('画像読み込みエラー:', err);
+                    alert('画像の読み込みに失敗しました');
+                }
+            }
+        });
+
+        function openEditModal() {
+            const user = getCurrentUser();
+            if (!user) return;
+            document.getElementById('editName').value = user.name || '';
+            document.getElementById('editAge').value = user.age || '';
+            // 一時保存をリセット
+            tempAvatarData = null;
+            const preview = document.getElementById('editAvatarPreview');
+            if (user.avatarData) {
+                preview.innerHTML = `<img src="${user.avatarData}" alt="avatar" style="width:100%;height:100%;object-fit:cover;" />`;
+            } else {
+                preview.textContent = user.avatar || '👤';
+            }
+            document.getElementById('editAvatarFile').value = '';
+            document.getElementById('editModal').classList.add('open');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('open');
+            tempAvatarData = null;
+        }
+
+        function saveProfile() {
+            const user = getCurrentUser();
+            if (!user) return;
+
+            const name = document.getElementById('editName').value.trim();
+            const age = document.getElementById('editAge').value.trim();
+
+            if (!name || name.length < 2) {
+                alert('ニックネームは2文字以上で入力してください');
+                return;
+            }
+
+            const users = getUsers();
+            const index = users.findIndex(u => u.id === user.id);
+            if (index !== -1) {
+                // ニックネーム
+                users[index].name = name;
+
+                // 年齢
+                if (age && !isNaN(age) && parseInt(age) > 0 && parseInt(age) <= 120) {
+                    users[index].age = age;
+                } else {
+                    users[index].age = '';
+                }
+
+                // アバター画像（tempAvatarData に保存されている場合）
+                if (tempAvatarData) {
+                    users[index].avatarData = tempAvatarData;
+                    users[index].avatar = null;
+                    tempAvatarData = null;
+                }
+
+                // 保存
+                saveUsers(users);
+                localStorage.setItem('gamehub_current_user', JSON.stringify(users[index]));
+
+                closeEditModal();
+                renderProfile();
+                alert('プロフィールを更新しました！');
+            } else {
+                alert('ユーザー情報が見つかりません');
+            }
+        }
+
+        // ================================
+        // ログアウト
+        // ================================
+        function handleLogout() {
+            if (confirm('ログアウトしますか？')) {
+                localStorage.removeItem('gamehub_current_user');
+                renderProfile();
+                updateTopbar();
+                window.location.href = 'index.html';
+            }
+        }
+
+        // ================================
+        // ページ読み込み時
+        // ================================
+        document.addEventListener('DOMContentLoaded', function() {
+            renderProfile();
+        });
+
+        // モーダル外クリックで閉じる
+        document.getElementById('editModal').addEventListener('click', function(e) {
+            if (e.target === this) closeEditModal();
+        });
+
+        // アバタークリックで編集モーダルを開く
+        document.getElementById('profileAvatar').addEventListener('click', function() {
+            openEditModal();
+        });
+    </script>
+
+</body>
+</html>
